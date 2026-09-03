@@ -953,6 +953,15 @@ class GrafKontrolTest(unittest.TestCase):
         self.assertEqual(orphans, [])
         self.assertEqual(total, 3)  # 900-Archive hic taranmaz
 
+    def test_symlinked_notes_are_not_scanned_twice(self) -> None:
+        # v2.1'de AGENTS.md -> CLAUDE.md; sembolik bag ayri dosya sayilirsa ayni
+        # icerik iki kez taranir ve her ornek link cift kirik baglanti uretir.
+        self.write("CLAUDE.md", "[[yok-boyle]]")
+        (self.vault / "AGENTS.md").symlink_to("CLAUDE.md")
+        total, broken, _ = GRAF.tara(self.vault)
+        self.assertEqual(total, 1)
+        self.assertEqual(len(broken), 1)
+
     def test_folder_and_external_targets_are_ignored(self) -> None:
         self.write("hub.md", "[[🏰 300-Projects/]] [[https://ornek.com]]")
         _, broken, _ = GRAF.tara(self.vault)

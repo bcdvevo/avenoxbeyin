@@ -46,9 +46,11 @@ KIRP = 10
 
 def tara(kok: Path):
     """Return (scanned count, broken links, orphan notes) for the vault at kok."""
+    # Sembolik bag atlanir: v2.1'de AGENTS.md -> CLAUDE.md, ayri dosya sayilirsa
+    # ayni icerik iki kez taranir ve ornek metinler cift kirik baglanti uretir.
     dosyalar = [
         p for p in kok.rglob("*.md")
-        if not any(a in p.parts for a in ATLA_KLASOR)
+        if not any(a in p.parts for a in ATLA_KLASOR) and not p.is_symlink()
     ]
     # Hedef cozumleme: hem dosya adi hem koke gore tam yol (uzantisiz) kabul edilir.
     hedefler = set()
